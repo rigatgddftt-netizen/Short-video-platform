@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeStream - শর্ট ভিডিও প্ল্যাটফর্ম</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --bg-color: #09090b;
+      --card-bg: #121216;
+      --accent: #ff2a5f;
+      --accent-hover: #e01e50;
+      --cyan: #00f2fe;
+      --text-main: #ffffff;
+      --text-muted: #a1a1aa;
+      --glass: rgba(24, 24, 27, 0.72);
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Hind Siliguri', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* টপ নেভিগেশন বার */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 64px;
+      padding: 0 24px;
+      background: rgba(9, 9, 11, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 15px rgba(255, 42, 95, 0.35);
+    }
+
+    .badge {
+      background: rgba(255, 42, 95, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(255, 42, 95, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* মেইন ভিডিও ফিড */
+    .feed-container {
+      margin-top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 24px;
+    }
+
+    .feed-container::-webkit-scrollbar {
+      width: 6px;
+    }
+    .feed-container::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+    }
+
+    /* প্রতিটি ভিডিও কার্ড */
+    .video-card {
+      scroll-snap-align: center;
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      height: calc(100vh - 100px);
+      min-height: 540px;
+      background: var(--card-bg);
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      flex-shrink: 0;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #000;
+      cursor: pointer;
+    }
+
+    /* প্লে/পজ ওভারলে আইকন */
+    .play-indicator {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .play-indicator.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* নিচের ভিডিও তথ্য */
+    .video-overlay-bottom {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 60px 75px 22px 18px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 10%, rgba(0, 0, 0, 0.4) 60%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .creator-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff2a5f, #ff8a00);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1rem;
+      border: 2px solid #fff;
+    }
+
+    .creator-name {
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .video-title {
+      font-size: 0.95rem;
+      color: #e4e4e7;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+
+    .video-tag {
+      font-size: 0.85rem;
+      color: var(--cyan);
+      font-weight: 500;
+    }
+
+    /* ডানপাশের অ্যাকশন বাটনগুলো */
+    .action-sidebar {
+      position: absolute;
+      right: 12px;
+      bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      z-index: 10;
+    }
+
+    .action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .action-btn:active {
+      transform: scale(0.9);
+    }
+
+    .icon-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.25s ease;
+    }
+
+    .action-btn:hover .icon-circle {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-2px);
+    }
+
+    .action-btn.liked .icon-circle {
+      background: rgba(255, 42, 95, 0.25);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .download-btn .icon-circle {
+      background: linear-gradient(135deg, var(--accent), #ff6b4a);
+      border: none;
+      box-shadow: 0 4px 15px rgba(255, 42, 95, 0.4);
+    }
+
+    .action-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+    }
+
+    /* কমেন্ট প্যানেল (মডাল) */
+    .comment-drawer {
+      position: absolute;
+      bottom: -100%;
+      left: 0;
+      width: 100%;
+      height: 62%;
+      background: #18181b;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      border-top: 1px solid var(--border);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      transition: bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .comment-drawer.open {
+      bottom: 0;
+    }
+
+    .drawer-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    .close-drawer {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .comment-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .comment-item {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
+    .comment-item strong {
+      color: var(--cyan);
+      display: block;
+      font-size: 0.82rem;
+      margin-bottom: 2px;
+    }
+
+    .comment-input-box {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: #121216;
+    }
+
+    .comment-input-box input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 16px;
+      color: #fff;
+      outline: none;
+      font-size: 0.9rem;
+    }
+
+    .comment-input-box button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 0 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* টোস্ট নোটিফিকেশন */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #27272a;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transition: transform 0.3s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 480px) {
+      .feed-container {
+        padding: 0;
+        gap: 0;
+      }
+      .video-card {
+        max-width: 100%;
+        height: calc(100vh - 64px);
+        border-radius: 0;
+        border: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon"><i class="fa-solid fa-play"></i></div>
+      <span>VibeStream</span>
+    </div>
+    <div class="badge" id="video-count">১টি ভিডিও</div>
+  </header>
+
+  <main class="feed-container" id="feed"></main>
+
+  <div class="toast" id="toast">লিংক কপি করা হয়েছে!</div>
+
+  <script>
+    // ==========================================
+    // নতুন ভিডিও যোগ করতে নিচের লিস্টে নতুন অবজেক্ট বসান
+    // ==========================================
+    const videos = [
+      {
+        id: 1,
+        creator: "@admin",
+        title: "আমাদের প্ল্যাটফর্মের প্রথম ভিডিও! দেখুন এবং ডাউনলোড করুন।",
+        tags: "#trending #viral #bangla #firstvideo",
+        url: "https://files.catbox.moe/tkhl6u.mp4",
+        likes: 120,
+        comments: [
+          { user: "রাফি", text: "অসাধারণ হয়েছে ভাই! আরও ভিডিও চাই।" },
+          { user: "সাদিয়া", text: "ডিজাইনটা একদম টিকটকের মতো লাগছে!" }
+        ]
+      }
+      // কালকে নতুন ভিডিও যোগ করতে নিচের মতো করে কমা (,) দিয়ে যোগ করবেন:
+      /*
+      ,{
+        id: 2,
+        creator: "@admin",
+        title: "দ্বিতীয় ভিডিওর টাইটেল এখানে লিখুন",
+        tags: "#new #video",
+        url: "নতুন_ভিডিও_লিংক_এখানে_দিন",
+        likes: 45,
+        comments: []
+      }
+      */
+    ];
+
+    const feed = document.getElementById("feed");
+    const videoCount = document.getElementById("video-count");
+    videoCount.textContent = `${videos.length}টি ভিডিও`;
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2500);
+    }
+
+    function renderVideos() {
+      feed.innerHTML = "";
+      videos.forEach((video, index) => {
+        const card = document.createElement("div");
+        card.className = "video-card";
+        card.innerHTML = `
+          <video src="${video.url}" loop playsinline preload="metadata"></video>
+          <div class="play-indicator"><i class="fa-solid fa-play"></i></div>
+
+          <div class="video-overlay-bottom">
+            <div class="creator-info">
+              <div class="avatar">${video.creator.replace('@', '')[0].toUpperCase()}</div>
+              <span class="creator-name">${video.creator}</span>
+            </div>
+            <p class="video-title">${video.title}</p>
+            <span class="video-tag">${video.tags}</span>
+          </div>
+
+          <div class="action-sidebar">
+            <button class="action-btn like-btn" data-index="${index}">
+              <div class="icon-circle"><i class="fa-solid fa-heart"></i></div>
+              <span class="action-label like-count">${video.likes}</span>
+            </button>
+
+            <button class="action-btn comment-open-btn" data-index="${index}">
+              <div class="icon-circle"><i class="fa-solid fa-comment-dots"></i></div>
+              <span class="action-label comment-count">${video.comments.length}</span>
+            </button>
+
+            <button class="action-btn share-btn" data-url="${video.url}">
+              <div class="icon-circle"><i class="fa-solid fa-share"></i></div>
+              <span class="action-label">শেয়ার</span>
+            </button>
+
+            <a href="${video.url}" download="video-${video.id}.mp4" target="_blank" class="action-btn download-btn" style="text-decoration:none;">
+              <div class="icon-circle"><i class="fa-solid fa-download"></i></div>
+              <span class="action-label">ডাউনলোড</span>
+            </a>
+          </div>
+
+          <div class="comment-drawer" id="drawer-${index}">
+            <div class="drawer-header">
+              <span>কমেন্টসমূহ (<span id="drawer-count-${index}">${video.comments.length}</span>)</span>
+              <button class="close-drawer" data-index="${index}"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="comment-list" id="comment-list-${index}">
+              ${video.comments.map(c => `<div class="comment-item"><strong>${c.user}</strong>${c.text}</div>`).join("")}
+            </div>
+            <form class="comment-input-box" data-index="${index}">
+              <input type="text" placeholder="সুন্দর একটি কমেন্ট লিখুন..." required />
+              <button type="submit">পোস্ট</button>
+            </form>
+          </div>
+        `;
+        feed.appendChild(card);
+      });
+
+      setupInteractions();
+    }
+
+    function setupInteractions() {
+      // ভিডিও ক্লিক করলে প্লে/পজ
+      document.querySelectorAll(".video-card").forEach(card => {
+        const video = card.querySelector("video");
+        const indicator = card.querySelector(".play-indicator");
+
+        video.addEventListener("click", () => {
+          if (video.paused) {
+            video.play();
+            indicator.classList.remove("show");
+          } else {
+            video.pause();
+            indicator.classList.add("show");
+          }
+        });
+      });
+
+      // অটো-প্লে স্ক্রল অনুযায়ী
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target.querySelector("video");
+          const indicator = entry.target.querySelector(".play-indicator");
+          if (entry.isIntersecting) {
+            video.play().catch(() => {
+              indicator.classList.add("show");
+            });
+          } else {
+            video.pause();
+          }
+        });
+      }, { threshold: 0.65 });
+
+      document.querySelectorAll(".video-card").forEach(card => observer.observe(card));
+
+      // লাইক বাটন
+      document.querySelectorAll(".like-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = btn.dataset.index;
+          const countEl = btn.querySelector(".like-count");
+          if (btn.classList.contains("liked")) {
+            btn.classList.remove("liked");
+            videos[idx].likes--;
+          } else {
+            btn.classList.add("liked");
+            videos[idx].likes++;
+          }
+          countEl.textContent = videos[idx].likes;
+        });
+      });
+
+      // কমেন্ট প্যানেল খোলা ও বন্ধ করা
+      document.querySelectorAll(".comment-open-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById(`drawer-${btn.dataset.index}`).classList.add("open");
+        });
+      });
+
+      document.querySelectorAll(".close-drawer").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById(`drawer-${btn.dataset.index}`).classList.remove("open");
+        });
+      });
+
+      // নতুন কমেন্ট যোগ করা
+      document.querySelectorAll(".comment-input-box").forEach(form => {
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const idx = form.dataset.index;
+          const input = form.querySelector("input");
+          const text = input.value.trim();
+          if (!text) return;
+
+          videos[idx].comments.push({ user: "ভিজিটর", text });
+          const list = document.getElementById(`comment-list-${idx}`);
+          list.innerHTML += `<div class="comment-item"><strong>ভিজিটর</strong>${text}</div>`;
+          list.scrollTop = list.scrollHeight;
+
+          document.getElementById(`drawer-count-${idx}`).textContent = videos[idx].comments.length;
+          form.closest(".video-card").querySelector(".comment-count").textContent = videos[idx].comments.length;
+          input.value = "";
+          showToast("আপনার কমেন্ট যুক্ত হয়েছে!");
+        });
+      });
+
+      // শেয়ার বাটন
+      document.querySelectorAll(".share-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          navigator.clipboard.writeText(btn.dataset.url);
+          showToast("ভিডিও লিংক কপি করা হয়েছে!");
+        });
+      });
+    }
+
+    renderVideos();
+  </script>
+</body>
+</html>
